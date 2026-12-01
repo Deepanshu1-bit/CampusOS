@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt'
 import { asyncHandler } from '../utils/asyncHandler.js'
 import { Student } from '../models/StudProfile.model.js'
+import { Subject } from '../models/StudSubject.model.js'
 import { ApiResponse } from '../utils/ApiResponse.js'
 import { ApiError } from '../utils/ApiError.js'
 
@@ -49,14 +50,13 @@ const loginStudent = asyncHandler(async (req, res) => {
 
     const options = {
         httpOnly: true,
-        secure: true,
-        sameSite: 'none'
+        secure: true
     }
 
     return res.status(200)
         .cookie('refreshToken', refreshToken, options)
         .cookie('accessToken', accessToken, options)
-        .json(new ApiResponse(200, { user: loginUser}, 'User loggin successfully!'))
+        .json(new ApiResponse(200, { user: loginUser }, 'User loggin successfully!'))
 })
 
 const registerStudent = asyncHandler(async (req, res) => {
@@ -87,16 +87,13 @@ const registerStudent = asyncHandler(async (req, res) => {
 
     const { refreshToken, accessToken } = await generateAccessAndRefreshToken(user._id)
 
-    const createdUser = await Student.findById(user._id)
-        .select("-password");
+    const createdUser = user.toObject()
+    delete createdUser.password
+    delete createdUser.refreshToken
 
-    if (!createdUser) {
-        throw new ApiError(500, "Something went wrong while registering student.");
-    }
     const options = {
         httpOnly: true,
-        secure: true,
-        sameSite: 'none'
+        secure: true
     }
 
     return res.status(201)
@@ -110,5 +107,31 @@ const dashboard = asyncHandler(async (req, res) => {
         .json(new ApiResponse(200, req.student, 'Student fetch successfully.'))
 })
 
+const studentAttendance = asyncHandler(async (req, res) => {
 
-export { loginStudent, registerStudent, dashboard }
+})
+
+
+const studentSubject = asyncHandler(async (req, res) => {
+
+    const subjects = req.body;
+
+    if (!Array.isArray(subjects) || subjects.length === 0) {
+        throw new ApiError(400, "Subjects are required.");
+    }
+
+    for (const { subjectName, subjectCode, semester, course } of subjects) {
+        if (!subjectName || !subjectCode || !semester || !course) {
+            throw new ApiError(400, "All fields are required.");
+        }
+    }
+
+    const savedSubjects = await Subject.insertMany(subjects);
+
+    return res.status(201).json(
+        new ApiResponse(201, { savedSubjects }, "Subjects created successfully.")
+    );
+});
+
+
+export { loginStudent, registerStudent, dashboard, studentAttendance, studentSubject }

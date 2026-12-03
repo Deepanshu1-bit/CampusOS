@@ -16,12 +16,6 @@ const AssignmentSchema = new Schema({
     dueDate: {
         type: Date,
         required: true,
-    },
-    status: {
-        type: String,
-        required: true,
-        enum: ['Pending', 'Completed'],
-        default:'Pending'
     }
 }, { timestamps: true })
 

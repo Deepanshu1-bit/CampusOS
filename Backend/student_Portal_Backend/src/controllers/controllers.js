@@ -4,6 +4,7 @@ import { Student } from '../models/StudProfile.model.js'
 import { Subject } from '../models/StudSubject.model.js'
 import { ApiResponse } from '../utils/ApiResponse.js'
 import { ApiError } from '../utils/ApiError.js'
+import { StudentAttendance } from '../models/StudAttendance.model.js'
 
 
 
@@ -108,9 +109,34 @@ const dashboard = asyncHandler(async (req, res) => {
 })
 
 const studentAttendance = asyncHandler(async (req, res) => {
+    const { subjectId, attendance } = req.body
 
+    if (!subjectId || attendance.length === 0) {
+        throw new ApiError(400, 'All Fileds are required!')
+    }
+
+    const studentAttendance = await StudentAttendance.findOne({
+        student: studentId
+    });
+
+    if (!studentAttendance) {
+        const createAttendance = await StudentAttendance.create({
+            student: studentId, subjects: []
+        })
+    }
+    else {
+
+    }
 })
 
+// 3. Controller ka logic
+// Controller mein hum ye steps follow karenge:
+// 1. req.body se subjectId aur attendance lenge.
+// 2. Har student ke liye StudentAttendance document find karenge.
+// 3. Agar student ka attendance document nahi hai, toh naya create karenge.
+// 4. Agar document hai, toh uske subjects array mein selected subject find karenge.
+// 5. Subject mil gaya toh totalClasses increment karenge; present hone par presentClasses bhi increment karenge.
+// 6. Subject nahi mila toh array mein naya subject entry add karenge.
 
 const studentSubject = asyncHandler(async (req, res) => {
 

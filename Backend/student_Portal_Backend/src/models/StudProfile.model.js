@@ -144,8 +144,8 @@ StudentProfileSchema.methods.generateAccessToken = async function () {
     return jwt.sign(
         {
             _id: this._id,
-            fullName: this.fullName,
-            email: this.email
+            fullName: this.personalDetails.fullName,
+            email: this.contactInformation.email
         },
         process.env.ACCESS_TOKEN_SECRET,
         {

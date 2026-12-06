@@ -109,34 +109,60 @@ const dashboard = asyncHandler(async (req, res) => {
 })
 
 const studentAttendance = asyncHandler(async (req, res) => {
-    const { subjectId, attendance } = req.body
+    const { subjectId, attendance } = req.body;
 
-    if (!subjectId || attendance.length === 0) {
-        throw new ApiError(400, 'All Fileds are required!')
+    if (!subjectId || !Array.isArray(attendance) || attendance.length === 0) {
+        throw new ApiError(400, "All fields are required!");
     }
 
-    const studentAttendance = await StudentAttendance.findOne({
-        student: studentId
-    });
+    const subjectExists = await Subject.findById(subjectId);
 
-    if (!studentAttendance) {
-        const createAttendance = await StudentAttendance.create({
-            student: studentId, subjects: []
-        })
+    if (!subjectExists) {
+        throw new ApiError(400, 'Subject not found.');
     }
-    else {
+    for (const record of attendance) {
+        const { studentId, status } = record;
 
+        if (!studentId || ['present', 'absent'].includes(status)) {
+            throw new ApiError(400, 'All fields are required in attendace field.');
+        }
+
+        const studentExists = await StudentAttendance.findOne({ student: studentId });
+
+        if (!studentExists) {
+            await StudentAttendance.create({
+                student: studentId,
+                subjects: [{
+                    subject: subjectId,
+                    totalClasses: 1,
+                    presentClasses: status === 'present' ? 1 : 0
+                }]
+            })
+        }
+        else {
+            const SubjectRecord = studentExists.subjects.find((item) =>
+                item.subject.toString() === subjectId
+            );
+
+            if (SubjectRecord) {
+                SubjectRecord.totalClasses += 1;
+
+                SubjectRecord.presentClasses += status === 'present' ? 1 : 0
+            }
+            else {
+                studentExists.subjects.push({
+                    subject: subjectId,
+                    totalClasses: 1,
+                    presentClasses: status === 'present' ? 1 : 0
+                })
+            }
+            await SubjectRecord.save()
+        }
     }
+    return res.status(200).json(
+        new ApiResponse(200, {}, "Attendance marked successfully.")
+    );
 })
-
-// 3. Controller ka logic
-// Controller mein hum ye steps follow karenge:
-// 1. req.body se subjectId aur attendance lenge.
-// 2. Har student ke liye StudentAttendance document find karenge.
-// 3. Agar student ka attendance document nahi hai, toh naya create karenge.
-// 4. Agar document hai, toh uske subjects array mein selected subject find karenge.
-// 5. Subject mil gaya toh totalClasses increment karenge; present hone par presentClasses bhi increment karenge.
-// 6. Subject nahi mila toh array mein naya subject entry add karenge.
 
 const studentSubject = asyncHandler(async (req, res) => {
 

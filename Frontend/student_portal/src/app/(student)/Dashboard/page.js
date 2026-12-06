@@ -137,20 +137,20 @@ function UpcomingItem({ item, index }) {
 export default function Dashboard() {
 
 
-  // useEffect(async () => {
-  //   try {
-  //     const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/dashboard`, { withCredentials: true })
-  //     const result = res.data
+  useEffect(async () => {
+    try {
+      const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/dashboard`, { withCredentials: true })
+      const result = res.data
 
-  //     const { success, data, message } = result
-  //     if (success) {
-  //       console.log(message);
+      const { success, data, message } = result
+      if (success) {
+        console.log(message);
         
-  //     }
-  //   } catch (error) {
-  //     console.log('Error occure in dashboard Api: ', error)
-  //   }
-  // }, [])
+      }
+    } catch (error) {
+      console.log('Error occure in dashboard Api: ', error)
+    }
+  }, [])
 
   return (
     <div className=" min-h-screen bg-[#f3f5f1] dark:bg-[#111c16] px-4 pt-7 pb-20 sm:px-6 lg:px-8 lg:py-7">

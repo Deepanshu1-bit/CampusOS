@@ -13,7 +13,7 @@ const nextConfig = {
     return [
       {
         source: "/api/:path*",
-        destination: "https://campusos-9k6e.onrender.com/api/:path*",
+        destination: `${process.env.BACKEND_URL}/api/:path*`,  
       },
     ];
   },

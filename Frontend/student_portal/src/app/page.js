@@ -41,7 +41,7 @@ export default function HomePage() {
         navigate.push('/Dashboard');
       }
     } catch (err) {
-      setError(err.response?.data?.message || "Invalid user.");
+      setError(err.response?.data?.message || "Invalid student.");
     }
   }
 

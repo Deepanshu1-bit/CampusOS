@@ -34,13 +34,18 @@ const StudentProfileSchema = new Schema(
                 required: true,
                 trim: true
             },
+            department: {
+                type: String,
+                required: true,
+                trim: true
+            },
             university: {
                 type: String,
                 required: true,
                 trim: true
             },
             currentYear: {
-                type: Number,
+                type: String,
                 required: true
             },
             admissionYear: {

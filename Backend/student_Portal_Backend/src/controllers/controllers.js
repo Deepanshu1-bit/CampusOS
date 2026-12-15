@@ -104,8 +104,25 @@ const registerStudent = asyncHandler(async (req, res) => {
 });
 
 const dashboard = asyncHandler(async (req, res) => {
+
+    const student = req.student;
+
+    const attendanceData = await StudentAttendance.findOne({
+        student: student._id
+    }).populate('subjects.subject');
+
+    let totalClasses = 0;
+    let presentClasses = 0;
+
+    for (const item of attendanceData.subjects) {
+        totalClasses += item.totalClasses;
+        presentClasses += item.presentClasses;
+    }
+
+    const attendancePercentage = totalClasses > 0 ? (presentClasses / totalClasses) * 100 : 0
+
     return res.status(200)
-        .json(new ApiResponse(200, req.student, 'Student fetch successfully.'))
+        .json(new ApiResponse(200, { student, attendanceData, attendancePercentage }, 'Dashboard data fetched successfully.'))
 })
 
 const studentAttendance = asyncHandler(async (req, res) => {
@@ -123,7 +140,7 @@ const studentAttendance = asyncHandler(async (req, res) => {
     for (const record of attendance) {
         const { studentId, status } = record;
 
-        if (!studentId || ['present', 'absent'].includes(status)) {
+        if (!studentId || !['present', 'absent'].includes(status)) {
             throw new ApiError(400, 'All fields are required in attendace field.');
         }
 
@@ -140,14 +157,14 @@ const studentAttendance = asyncHandler(async (req, res) => {
             })
         }
         else {
-            const SubjectRecord = studentExists.subjects.find((item) =>
+            const subjectRecord = studentExists.subjects.find((item) =>
                 item.subject.toString() === subjectId
             );
 
-            if (SubjectRecord) {
-                SubjectRecord.totalClasses += 1;
+            if (subjectRecord) {
+                subjectRecord.totalClasses += 1;
 
-                SubjectRecord.presentClasses += status === 'present' ? 1 : 0
+                subjectRecord.presentClasses += status === 'present' ? 1 : 0
             }
             else {
                 studentExists.subjects.push({
@@ -156,7 +173,7 @@ const studentAttendance = asyncHandler(async (req, res) => {
                     presentClasses: status === 'present' ? 1 : 0
                 })
             }
-            await SubjectRecord.save()
+            await studentExists.save()
         }
     }
     return res.status(200).json(

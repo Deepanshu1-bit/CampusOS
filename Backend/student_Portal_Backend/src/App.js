@@ -23,10 +23,6 @@ app.use(cors({
 }));
 
 app.use((req, res, next) => {
-    // console.log("Request Origin:", req.headers.origin);
-    // console.log("Request URL:", req.originalUrl);
-    // console.log("Backend received request at:", req.protocol + "://" + req.get("host"));
-    // console.log("Backend URL:", process.env.PORT);
     next();
 });
 

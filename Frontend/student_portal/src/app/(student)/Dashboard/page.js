@@ -10,8 +10,7 @@ import {
   Volume2,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { useStudent } from "@/Context/StudentContext";
 
 const upcomingItems = [
   {
@@ -55,7 +54,7 @@ function DashboardCard({ item }) {
         </div>
 
         <div className="mt-3">
-          <h3 className="text-2xl font-bold leading-none text-[#111c16] dark:text-[#f3f5f1]">
+          <h3 className={`text-2xl font-bold leading-none ${item.valueColor || "text-[#111c16] dark:text-[#f3f5f1]"}`}>
             {item.value}
             <span className="text-base">{item.suffix}</span>
           </h3>
@@ -100,18 +99,21 @@ const date = new Date().toLocaleDateString("en-GB", {
   month: "short",
   year: "numeric",
 });
+
 export default function Dashboard() {
-  const [dashboardData, setDashboardData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const { studentData, loading } = useStudent();
 
   const dashboardCards = [
     {
       title: "Attendance",
-      value: dashboardData?.attendancePercentage,
+      value: Math.floor(studentData?.attendancePercentage * 10) / 10,
       suffix: "%",
       subtitle: "Attendance",
       icon: CalendarCheck,
       color: "bg-[#d9eee3] text-[#37815d]",
+      valueColor: studentData?.attendancePercentage < 75
+        ? "text-[#b9382b] dark:text-[#ff8b80]"
+        : "text-[#111c16] dark:text-[#f3f5f1]",
       route: '/Attendance'
     },
     {
@@ -143,28 +145,6 @@ export default function Dashboard() {
     },
   ];
 
-  useEffect(() => {
-    const fetchDashboard = async () => {
-
-      try {
-        const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/dashboard`, { withCredentials: true })
-        const result = res.data
-
-        const { success, data, message } = result
-        if (success) {
-          console.log(message);
-          setDashboardData(data)
-          console.log(data);
-        }
-      } catch (error) {
-        console.log('Error occure in dashboard Api: ', error)
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchDashboard()
-  }, [])
-
   return (
     <div>
       {loading ? <p className="flex min-h-screen items-center justify-center text-[#849088] dark:text-[#aab8ae]">Loading...</p> :
@@ -174,7 +154,7 @@ export default function Dashboard() {
           <section className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div>
               <h1 className="text-xl font-bold text-[#111c16] dark:text-[#f3f5f1] sm:text-2xl">
-                {`Good morning, ${dashboardData?.student?.personalDetails?.fullName}`}
+                {`Good morning, ${studentData?.student?.personalDetails?.fullName}`}
               </h1>
 
               <p className="mt-1 text-xs text-[#849088] dark:text-[#aab8ae]">

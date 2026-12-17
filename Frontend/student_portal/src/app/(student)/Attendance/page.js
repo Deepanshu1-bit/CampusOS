@@ -1,29 +1,79 @@
 
 'use client'
 
+import { useStudent } from "@/Context/StudentContext";
 import { useState } from "react";
 
 export default function AttendancePage() {
 
-    const [loading, setLoading] = useState(false)
+    const { studentData, loading } = useStudent()
     const Overall_Attendance = {
-        percentage: "82",
-        status: "Good Standing",
-        message: "You are meeting the required attendance criteria.",
+        percentage: Math.floor(studentData?.attendancePercentage * 10) / 10,
+        status: studentData?.attendancePercentage >= 75 ? "Good Standing" : "Bad Standing",
+        message: studentData?.attendancePercentage >= 75 ? "You are meeting the required attendance criteria." : "You are not meeting the required attendance criteria.",
     };
+    const subjects = studentData?.attendanceData?.subjects || []
+    const totalClasses = subjects.reduce(
+        (total, subject) => total + subject.totalClasses,
+        0
+    );
+    const attendedClasses = subjects.reduce(
+        (total, subject) => total + subject.presentClasses,
+        0
+    );
 
-    const Attendance_Stats = [
-        { title: "Classes Attended", mobileTitle: "Attended", value: "98", color: "text-[#111c16] dark:text-[#f3f5f1]" },
-        { title: "Total Classes", mobileTitle: "Total", value: "120", color: "text-[#111c16] dark:text-[#f3f5f1]" },
-        { title: "Classes Missed", mobileTitle: "Missed", value: "22", color: "text-[#b9382b] dark:text-[#ff8b80]" },
+    const Attendance_Status = [
+        { title: "Classes Attended", mobileTitle: "Attended", value: attendedClasses, color: "text-[#111c16] dark:text-[#f3f5f1]" },
+        { title: "Total Classes", mobileTitle: "Total", value: totalClasses, color: "text-[#111c16] dark:text-[#f3f5f1]" },
+        { title: "Classes Missed", mobileTitle: "Missed", value: totalClasses - attendedClasses, color: "text-[#b9382b] dark:text-[#ff8b80]" },
     ];
 
     const Subject_Attendance = [
-        { subject: "Data Structures", attended: 18, total: 20, percentage: "90%", status: "Good" },
-        { subject: "Database Management", attended: 18, total: 20, percentage: "90%", status: "Good" },
-        { subject: "Operating Systems", attended: 15, total: 20, percentage: "75%", status: "Risk" },
-        { subject: "Computer Networks", attended: 17, total: 20, percentage: "85%", status: "Good" },
-        { subject: "Software Engineering", attended: 18, total: 20, percentage: "90%", status: "Good" },
+        {
+            subject: studentData?.attendanceData.subjects[0].subject.subjectName,
+            attended: studentData?.attendanceData.subjects[0].presentClasses,
+            total: studentData?.attendanceData.subjects[0].totalClasses,
+            percentage: (studentData?.attendanceData.subjects[0].totalClasses > 0
+                ? (studentData?.attendanceData.subjects[0].presentClasses / studentData?.attendanceData.subjects[0].totalClasses) * 100
+                : 0).toFixed(1),
+            status: (studentData?.attendanceData.subjects[0].presentClasses / studentData?.attendanceData.subjects[0].totalClasses) * 100 >= 75 ? 'Good' : 'Risk'
+        },
+        {
+            subject: studentData?.attendanceData.subjects[1].subject.subjectName,
+            attended: studentData?.attendanceData.subjects[1].presentClasses,
+            total: studentData?.attendanceData.subjects[1].totalClasses,
+            percentage: (studentData?.attendanceData.subjects[1].totalClasses > 0
+                ? (studentData?.attendanceData.subjects[1].presentClasses / studentData?.attendanceData.subjects[1].totalClasses) * 100
+                : 0).toFixed(1),
+            status: (studentData?.attendanceData.subjects[1].presentClasses / studentData?.attendanceData.subjects[1].totalClasses) * 100 >= 75 ? 'Good' : 'Risk'
+        },
+        {
+            subject: studentData?.attendanceData.subjects[2].subject.subjectName,
+            attended: studentData?.attendanceData.subjects[2].presentClasses,
+            total: studentData?.attendanceData.subjects[2].totalClasses,
+            percentage: (studentData?.attendanceData.subjects[2].totalClasses > 0
+                ? (studentData?.attendanceData.subjects[2].presentClasses / studentData?.attendanceData.subjects[2].totalClasses) * 100
+                : 0).toFixed(1),
+            status: (studentData?.attendanceData.subjects[2].presentClasses / studentData?.attendanceData.subjects[2].totalClasses) * 100 >= 75 ? 'Good' : 'Risk'
+        },
+        {
+            subject: studentData?.attendanceData.subjects[3].subject.subjectName,
+            attended: studentData?.attendanceData.subjects[3].presentClasses,
+            total: studentData?.attendanceData.subjects[3].totalClasses,
+            percentage: (studentData?.attendanceData.subjects[3].totalClasses > 0
+                ? (studentData?.attendanceData.subjects[3].presentClasses / studentData?.attendanceData.subjects[3].totalClasses) * 100
+                : 0).toFixed(1),
+            status: (studentData?.attendanceData.subjects[3].presentClasses / studentData?.attendanceData.subjects[3].totalClasses) * 100 >= 75 ? 'Good' : 'Risk'
+        },
+        {
+            subject: studentData?.attendanceData.subjects[4].subject.subjectName,
+            attended: studentData?.attendanceData.subjects[4].presentClasses,
+            total: studentData?.attendanceData.subjects[4].totalClasses,
+            percentage: (studentData?.attendanceData.subjects[4].totalClasses > 0
+                ? (studentData?.attendanceData.subjects[4].presentClasses / studentData?.attendanceData.subjects[4].totalClasses) * 100
+                : 0).toFixed(1),
+            status: (studentData?.attendanceData.subjects[4].presentClasses / studentData?.attendanceData.subjects[4].totalClasses) * 100 >= 75 ? 'Good' : 'Risk'
+        },
     ];
 
     const Table_Headings = ["Subject", "Attended", "Total", "Percentage", "Status"];
@@ -64,12 +114,13 @@ export default function AttendancePage() {
                             Overall Attendance
                         </p>
 
-                        <h2 className="mt-3 text-5xl font-bold leading-none text-[#111c16] dark:text-[#f3f5f1] sm:text-6xl">
+                        <h2 className={Overall_Attendance.percentage >= 75 ? "mt-3 text-5xl font-bold leading-none text-[#111c16] dark:text-[#f3f5f1] sm:text-6xl" : "mt-3 text-5xl font-bold leading-none text-[#b9382b] dark:text-[#ff8b80] sm:text-6xl"}>
                             {Overall_Attendance.percentage}%
                         </h2>
 
-                        <div className="mt-5 flex w-fit items-center gap-1.5 shadow-xl rounded-full bg-[#d9eee3] dark:bg-[#344b3b] px-2.5 py-1 text-[10px] font-semibold text-[#347653] dark:text-[#b8e0c3]">
-                            <p className="size-1.5 rounded-full bg-[#37815d] dark:bg-[#80c99a]" />
+                        <div className={Overall_Attendance.percentage >= 75 ? "mt-5 flex w-fit items-center gap-1.5 shadow-xl rounded-full bg-[#d9eee3] dark:bg-[#344b3b] px-2.5 py-1 text-[10px] font-semibold text-[#347653] dark:text-[#b8e0c3]"
+                            : "mt-5 flex w-fit items-center gap-1.5 shadow-xl rounded-full bg-[#fee2e2] dark:bg-[#4b2929] px-2.5 py-1 text-[10px] font-semibold text-red-700  dark:text-[#ffb4a8]"}>
+                            <p className={Overall_Attendance.percentage >= 75 ? "size-1.5 rounded-full bg-[#37815d] dark:bg-[#80c99a]" : "size-1.5 rounded-full bg-[#dc2626] dark:bg-[#ff8178]"} />
                             {Overall_Attendance.status}
                         </div>
 
@@ -80,7 +131,7 @@ export default function AttendancePage() {
 
                     {/* Small Stat Cards */}
                     <div className="grid grid-cols-3 gap-3 lg:flex">
-                        {Attendance_Stats.map((item) => {
+                        {Attendance_Status.map((item) => {
                             return (
                                 <div
                                     key={item.title}
@@ -136,7 +187,7 @@ export default function AttendancePage() {
                                         <p className="hidden text-xs text-[#17231b] dark:text-[#f3f5f1] sm:block sm:text-[13px]">{item.total}</p>
 
                                         <div className="flex shrink-0 items-center gap-3 sm:contents">
-                                            <p className="w-10 text-right text-sm font-bold text-[#111c16] dark:text-[#f3f5f1] sm:w-auto sm:text-left sm:text-[13px] sm:font-normal sm:text-[#17231b] dark:sm:text-[#f3f5f1]">{item.percentage}</p>
+                                            <p className="w-10 text-right text-sm font-bold text-[#111c16] dark:text-[#f3f5f1] sm:w-auto sm:text-left sm:text-[13px] sm:font-normal sm:text-[#17231b] dark:sm:text-[#f3f5f1]">{`${item.percentage}%`}</p>
 
                                             <div
                                                 className={`border flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.status === "Good" ? "bg-[#d9eee3] text-[#347653] dark:bg-[#344b3b] dark:text-[#b8e0c3]" : "bg-[#f7a38f] text-red-700 dark:bg-[#633a34] dark:text-[#ffb4a8]"}`}

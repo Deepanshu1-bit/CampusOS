@@ -10,7 +10,6 @@ import {
   CreditCard,
   FileSpreadsheet,
   ClipboardPen,
-  CalendarClock,
   Bell,
   Menu,
   X,
@@ -25,7 +24,6 @@ const menuItems = [
   { name: "Fees", icon: CreditCard, href: "/Fees" },
   { name: "Examinations", icon: FileSpreadsheet, href: "/Examination" },
   { name: "Assignments", icon: ClipboardPen, href: "/Assignments" },
-  { name: "Timetable", icon: CalendarClock, href: "/Timetable" },
   { name: "Notices", icon: Bell, href: "/Notices" },
 ];
 

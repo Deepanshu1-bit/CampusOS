@@ -7,10 +7,9 @@ const FeePaymentModel = new Schema({
         required: true,
     },
 
-    amount: {
-        type: Number,
-        required: true,
-        min: 1
+    paymentDate: {
+        type: Date,
+        default: Date.now
     },
 
     description: {
@@ -19,9 +18,10 @@ const FeePaymentModel = new Schema({
         trim: true
     },
 
-    paymentDate: {
-        type: Date,
-        default: Date.now
+    paidAmount: {
+        type: Number,
+        required: true,
+        min: 0
     },
 
     paymentMode: {

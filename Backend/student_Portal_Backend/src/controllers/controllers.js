@@ -5,6 +5,8 @@ import { Subject } from '../models/StudSubject.model.js'
 import { ApiResponse } from '../utils/ApiResponse.js'
 import { ApiError } from '../utils/ApiError.js'
 import { StudentAttendance } from '../models/StudAttendance.model.js'
+import { StudentFees } from '../models/StudFees.model.js'
+import { FeePayment } from '../models/StudPaymentHistory.model.js'
 
 
 
@@ -204,5 +206,78 @@ const studentSubject = asyncHandler(async (req, res) => {
     );
 });
 
+const postStudFeesData = asyncHandler(async (req, res) => {
+    const { studentId, totalAmount, paidAmount, description, paymentMode, utrNumber, } = req.student
 
-export { loginStudent, registerStudent, dashboard, studentAttendance, studentSubject }
+    if (!studentId || totalAmount == null || paidAmount == null || totalAmount <= 0 || paidAmount < 0 || paidAmount > totalAmount) {
+        throw new ApiError(400, 'Invalid fees data.')
+    }
+
+    const ExistedStud = await Student.findById(studentId)
+
+    if (!ExistedStud) {
+        throw new ApiError(400, 'Student doesnot exist.')
+    }
+
+    const existingStudFees = await StudentFees.findOne({
+        student: studentId
+    });
+
+    if (!existingStudFees) {
+        const pendingAmount = totalAmount - paidAmount;
+        await StudentFees.create({
+            student: studentId,
+            totalAmount,
+            paidAmount,
+            pendingAmount
+        })
+    }
+    else {
+        if (existingStudFees.paidAmount + paidAmount > existingStudFees.totalAmount) {
+            throw new ApiError(400, "Payment exceeds pending fees.");
+        }
+        if (existingStudFees.totalAmount != totalAmount) {
+            throw new ApiError(400, 'Mismatch of total amount.')
+        }
+        existingStudFees.paidAmount += paidAmount,
+            existingStudFees.pendingAmount = existingStudFees.totalAmount - existingStudFees.paidAmount
+        await existingStudFees.save()
+    }
+
+    //payment history
+
+    // const ExistedStudPaymentHistory = await FeePayment.findOne({ student: studentId })
+    // Generate receipt number
+    const receiptNumber = generateReceiptNumber();
+
+    // Generate PDF and upload to Cloudinary
+    const receiptUrl = await uploadReceiptToCloudinary();
+
+    await FeePayment.create({
+        student: studentId,
+        paidAmount,
+        description,
+        paymentMode,
+        utrNumber,
+        receiptNumber,
+        receiptUrl
+    })
+
+
+    return res.status(201)
+        .json(new ApiResponse(201, {}, 'Student Fees data store successfully.'))
+})
+
+const getStudFeesData = asyncHandler(async (req, res) => {
+    const { studentId } = req.student
+
+    const studFeesData = await StudentFees.findOne({ student: studentId })
+    const StudPaymentHistory = await FeePayment.find({ student: studentId })
+    if (!studFeesData) {
+        throw new ApiError(401, "Student fees data not found!")
+    }
+
+    return res.status(200)
+        .json(new ApiResponse(200, { studFeesData, StudPaymentHistory }, 'Student fees data fetch successfully.'))
+})
+export { loginStudent, registerStudent, dashboard, studentAttendance, studentSubject, postStudFeesData, getStudFeesData }

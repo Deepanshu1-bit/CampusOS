@@ -11,6 +11,6 @@ router.route('/dashboard').get(verifyJWT, dashboard)
 router.route('/attendance').post(verifyJWT, studentAttendance)
 router.route('/studentSubject').post(verifyJWT, studentSubject)
 router.route('/postStudFeesData').post(verifyJWT, postStudFeesData)
-router.route('/getStudFeesData').post(verifyJWT, getStudFeesData)
+router.route('/getStudFeesData').get(verifyJWT, getStudFeesData)
 
 export default router

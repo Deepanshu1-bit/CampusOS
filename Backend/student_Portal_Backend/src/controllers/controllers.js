@@ -207,7 +207,7 @@ const studentSubject = asyncHandler(async (req, res) => {
 });
 
 const postStudFeesData = asyncHandler(async (req, res) => {
-    const { studentId, totalAmount, paidAmount, description, paymentMode, utrNumber, } = req.student
+    const { studentId, totalAmount, paidAmount, description, paymentMode, utrNumber, } = req.body
 
     if (!studentId || totalAmount == null || paidAmount == null || totalAmount <= 0 || paidAmount < 0 || paidAmount > totalAmount) {
         throw new ApiError(400, 'Invalid fees data.')
@@ -248,10 +248,10 @@ const postStudFeesData = asyncHandler(async (req, res) => {
 
     // const ExistedStudPaymentHistory = await FeePayment.findOne({ student: studentId })
     // Generate receipt number
-    const receiptNumber = generateReceiptNumber();
+    // const receiptNumber = generateReceiptNumber();
 
     // Generate PDF and upload to Cloudinary
-    const receiptUrl = await uploadReceiptToCloudinary();
+    // const receiptUrl = await uploadReceiptToCloudinary();
 
     await FeePayment.create({
         student: studentId,
@@ -269,10 +269,10 @@ const postStudFeesData = asyncHandler(async (req, res) => {
 })
 
 const getStudFeesData = asyncHandler(async (req, res) => {
-    const { studentId } = req.student
+    const student = req.student
 
-    const studFeesData = await StudentFees.findOne({ student: studentId })
-    const StudPaymentHistory = await FeePayment.find({ student: studentId })
+    const studFeesData = await StudentFees.findOne({ student: student._id })
+    const StudPaymentHistory = await FeePayment.find({ student: student._id })
     if (!studFeesData) {
         throw new ApiError(401, "Student fees data not found!")
     }

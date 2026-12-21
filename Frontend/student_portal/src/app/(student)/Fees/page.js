@@ -1,32 +1,54 @@
 'use client'
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FileText } from "lucide-react";
+import axios from "axios";
 
 export default function FeesPage() {
 
-  const [loading, setLoading] = useState(false)
-
+  const [loading, setLoading] = useState(true)
+  const [feesData, setfeesData] = useState(null)
   const Fee_Summary = [
-    { title: "Total Fee Amount", mobileTitle: "Total Fee", amount: 120000, color: "text-[#111c16] dark:text-[#f3f5f1]" },
-    { title: "Amount Paid", mobileTitle: "Paid", amount: 90000, color: "text-[#111c16] dark:text-[#f3f5f1]" },
-    { title: "Pending Amount", mobileTitle: "Pending", amount: 30000, color: "text-[#b9382b] dark:text-[#ff8b80]" },
+    { title: "Total Fee Amount", mobileTitle: "Total Fee", amount: feesData?.studFeesData.totalAmount, color: "text-[#111c16] dark:text-[#f3f5f1]" },
+    { title: "Amount Paid", mobileTitle: "Paid", amount: feesData?.studFeesData.paidAmount, color: "text-[#111c16] dark:text-[#f3f5f1]" },
+    { title: "Pending Amount", mobileTitle: "Pending", amount: feesData?.studFeesData.pendingAmount, color: "text-[#b9382b] dark:text-[#ff8b80]" },
   ];
 
   const Payment_Status = {
     title: "Payment Status",
     mobileTitle: "Status",
-    status: "Partially Paid",
+    status: feesData?.studFeesData.pendingAmount == 0 ? "Paid" : "Partially Paid",
     mobileStatus: "Partial",
   };
 
   const Payment_History = [
-    { id: 1, date: "10 Jan 2025", description: "Semester Fee (Sem 3)", amount: 30000, status: "Paid" },
-    { id: 2, date: "12 Aug 2024", description: "Semester Fee (Sem 2)", amount: 30000, status: "Paid" },
-    { id: 3, date: "15 Jul 2024", description: "Admission Fee", amount: 30000, status: "Paid" },
+    { id: 1, date: feesData?.StudPaymentHistory[0].paymentDate, description: feesData?.StudPaymentHistory[0].description, amount: feesData?.StudPaymentHistory[0].paidAmount, status: "Paid" },
+    { id: 2, date: feesData?.StudPaymentHistory[1].paymentDate, description: feesData?.StudPaymentHistory[1].description, amount: feesData?.StudPaymentHistory[1].paidAmount, status: "Paid" },
   ];
 
   const Table_Headings = ["Date", "Description", "Amount", "Status", "Receipt"];
 
+  useEffect(() => {
+    const fetchFeesData = async () => {
+      setLoading(true)
+      try {
+        const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/getStudFeesData`, { withCredentials: true });
+        const result = await res.data
+
+        const { success, data, message } = result
+
+        if (success) {
+          console.log(message);
+          console.log(data);
+          setfeesData(data)
+        }
+      } catch (error) {
+        console.log('Error occure while fetch fees data.', error);
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchFeesData()
+  }, [])
   return (
     <div>{loading ? (<p className="flex min-h-screen items-center justify-center text-[#849088] dark:text-[#aab8ae]">Loading...</p>) : (
       <div className="min-h-screen bg-[#f3f5f1] dark:bg-[#111c16] flex flex-col gap-5 px-4 pt-7 pb-20 sm:px-6 lg:px-8 lg:py-7">
@@ -76,10 +98,12 @@ export default function FeesPage() {
               <span className="hidden sm:inline">{Payment_Status.title}</span>
             </p>
 
-            <div className="mt-3 flex w-fit items-center gap-1.5 rounded-full bg-[#fff0d5] dark:bg-[#55452b] px-2.5 py-1 text-[10px] font-semibold text-[#a87522] dark:text-[#f2cf8d] sm:py-1.5">
-              <p className="size-1.5 rounded-full bg-[#b47b20] dark:bg-[#e6b95f]" />
+            <div className={`mt-3 flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold  sm:py-1.5 ${Payment_Status.status == 'Partially Paid' ? "text-[#a87522] dark:text-[#f2cf8d] bg-[#fff0d5] dark:bg-[#55452b]"
+              : "bg-[#d9eee3] text-[#347653] dark:bg-[#344b3b] dark:text-[#b8e0c3]"
+              }`}>
+              <p className={`size-1.5 rounded-full ${Payment_Status.status == "Paid" ? " bg-[#37815d] dark:bg-[#80c99a]" : " bg-[#b47b20] dark:bg-[#e6b95f]"}`} />
               <span className="sm:hidden">{Payment_Status.mobileStatus}</span>
-              <span className="hidden sm:inline">{Payment_Status.status}</span>
+              <span className={`${Payment_Status.status == 'Partially Paid' ? "hidden sm:inline" : " text-[#347653] dark:bg-[#344b3b] dark:text-[#b8e0c3]"}`}>{Payment_Status.status}</span>
             </div>
           </div>
         </section>
@@ -112,7 +136,12 @@ export default function FeesPage() {
                     className={`flex items-center justify-between gap-3 py-3 sm:grid sm:grid-cols-[1fr_1.5fr_1fr_1fr_1fr] sm:px-4 sm:py-4 ${index !== Payment_History.length - 1 ? "border-b border-[#edf0e9] dark:border-[#34443a]" : ""}`}
                   >
                     {/* Date - desktop */}
-                    <p className="hidden text-xs text-[#17231b] dark:text-[#f3f5f1] sm:block sm:text-[13px]">{item.date}</p>
+                    <p className="hidden text-xs text-[#17231b] dark:text-[#f3f5f1] sm:block sm:text-[13px]">{new Date(item.date).toLocaleDateString("en-GB", {
+                      day: "2-digit",
+                      month: "short",
+                      year: "numeric",
+                      timeZone: "Asia/Kolkata"
+                    })}</p>
 
                     {/* Description (+ date on mobile) */}
                     <div className="min-w-0">
@@ -144,8 +173,9 @@ export default function FeesPage() {
             </div>
           </div>
         </section>
-      </div>
-    )}
-    </div>
+      </div >
+    )
+    }
+    </div >
   );
 }

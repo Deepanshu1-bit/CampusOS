@@ -164,6 +164,7 @@ export default function HomePage() {
                 placeholder="Enter your student ID"
                 autoComplete="username"
                 required
+                autoFocus
                 onChange={handleChanges}
                 className="h-full min-w-0 w-full bg-transparent text-[13px] text-black outline-none placeholder:text-[#9aa4ad]"
               />

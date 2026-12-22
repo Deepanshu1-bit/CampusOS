@@ -10,7 +10,7 @@ export default function FeesPage() {
   const Fee_Summary = [
     { title: "Total Fee Amount", mobileTitle: "Total Fee", amount: feesData?.studFeesData.totalAmount, color: "text-[#111c16] dark:text-[#f3f5f1]" },
     { title: "Amount Paid", mobileTitle: "Paid", amount: feesData?.studFeesData.paidAmount, color: "text-[#111c16] dark:text-[#f3f5f1]" },
-    { title: "Pending Amount", mobileTitle: "Pending", amount: feesData?.studFeesData.pendingAmount, color: "text-[#b9382b] dark:text-[#ff8b80]" },
+    { title: "Pending Amount", mobileTitle: "Pending", amount: feesData?.studFeesData.pendingAmount, color: feesData?.studFeesData.pendingAmount == 0 ? "text-[#2e7d32] dark:text-[#81c784]" : "text-[#b9382b] dark:text-[#ff8b80]" },
   ];
 
   const Payment_Status = {
@@ -19,11 +19,6 @@ export default function FeesPage() {
     status: feesData?.studFeesData.pendingAmount == 0 ? "Paid" : "Partially Paid",
     mobileStatus: "Partial",
   };
-
-  const Payment_History = [
-    { id: 1, date: feesData?.StudPaymentHistory[0].paymentDate, description: feesData?.StudPaymentHistory[0].description, amount: feesData?.StudPaymentHistory[0].paidAmount, status: "Paid" },
-    { id: 2, date: feesData?.StudPaymentHistory[1].paymentDate, description: feesData?.StudPaymentHistory[1].description, amount: feesData?.StudPaymentHistory[1].paidAmount, status: "Paid" },
-  ];
 
   const Table_Headings = ["Date", "Description", "Amount", "Status", "Receipt"];
 
@@ -129,14 +124,14 @@ export default function FeesPage() {
               </div>
 
               {/* Table Rows */}
-              {Payment_History.map((item, index) => {
+              {feesData?.StudPaymentHistory.map((item, index) => {
                 return (
                   <div
-                    key={item.id}
-                    className={`flex items-center justify-between gap-3 py-3 sm:grid sm:grid-cols-[1fr_1.5fr_1fr_1fr_1fr] sm:px-4 sm:py-4 ${index !== Payment_History.length - 1 ? "border-b border-[#edf0e9] dark:border-[#34443a]" : ""}`}
+                    key={index}
+                    className={`flex items-center justify-between gap-3 py-3 sm:grid sm:grid-cols-[1fr_1.5fr_1fr_1fr_1fr] sm:px-4 sm:py-4 ${index !== feesData?.StudPaymentHistory.length - 1 ? "border-b border-[#edf0e9] dark:border-[#34443a]" : ""}`}
                   >
                     {/* Date - desktop */}
-                    <p className="hidden text-xs text-[#17231b] dark:text-[#f3f5f1] sm:block sm:text-[13px]">{new Date(item.date).toLocaleDateString("en-GB", {
+                    <p className="hidden text-xs text-[#17231b] dark:text-[#f3f5f1] sm:block sm:text-[13px]">{new Date(item.paymentDate).toLocaleDateString("en-GB", {
                       day: "2-digit",
                       month: "short",
                       year: "numeric",
@@ -146,20 +141,20 @@ export default function FeesPage() {
                     {/* Description (+ date on mobile) */}
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-[#17231b] dark:text-[#f3f5f1] sm:text-[13px] sm:font-normal">{item.description}</p>
-                      <p className="mt-1 text-[11px] text-[#849088] dark:text-[#aab8ae] sm:hidden">{item.date}</p>
+                      <p className="mt-1 text-[11px] text-[#849088] dark:text-[#aab8ae] sm:hidden">{item.paymentDate}</p>
                     </div>
 
                     {/* Amount + Status */}
                     <div className="flex shrink-0 flex-col items-end gap-1.5 sm:contents">
                       <p className="text-base font-medium text-[#17231b] dark:text-[#f3f5f1] sm:text-[13px] sm:font-normal">
-                        ₹ {item.amount.toLocaleString("en-IN")}
+                        ₹ {item.paidAmount.toLocaleString("en-IN")}
                       </p>
 
                       <div
-                        className={`flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${item.status === "Paid" ? "bg-[#d9eee3] text-[#347653] dark:bg-[#344b3b] dark:text-[#b8e0c3]" : "bg-[#fff0d5] text-[#a87522] dark:bg-[#55452b] dark:text-[#f2cf8d]"}`}
+                        className={`flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold bg-[#d9eee3] text-[#347653] dark:bg-[#344b3b] dark:text-[#b8e0c3]`}
                       >
-                        <p className={`size-1.5 rounded-full ${item.status === "Paid" ? "bg-[#37815d] dark:bg-[#80c99a]" : "bg-[#b47b20] dark:bg-[#e6b95f]"}`} />
-                        {item.status}
+                        <p className={`size-1.5 rounded-full bg-[#37815d] dark:bg-[#80c99a]`} />
+                        Paid
                       </div>
                     </div>
 

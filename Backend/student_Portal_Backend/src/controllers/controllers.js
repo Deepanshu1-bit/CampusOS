@@ -7,6 +7,7 @@ import { ApiError } from '../utils/ApiError.js'
 import { StudentAttendance } from '../models/StudAttendance.model.js'
 import { StudentFees } from '../models/StudFees.model.js'
 import { FeePayment } from '../models/StudPaymentHistory.model.js'
+import { randomBytes } from 'crypto'
 
 
 
@@ -245,12 +246,16 @@ const postStudFeesData = asyncHandler(async (req, res) => {
     }
 
     //payment history
-
-    // const ExistedStudPaymentHistory = await FeePayment.findOne({ student: studentId })
     // Generate receipt number
-    // const receiptNumber = generateReceiptNumber();
+    const receiptNumber = generateReceiptNumber(() => {
+        const year = new Date().getFullYear();
+        const randomNum = randomBytes(4).toString('hex').toUpperCase()
+
+        return `CAMPUS-${year}-${randomNum}`
+    })
 
     // Generate PDF and upload to Cloudinary
+    // const generateReceipt = await generatePaymentReceipt();
     // const receiptUrl = await uploadReceiptToCloudinary();
 
     await FeePayment.create({
@@ -260,7 +265,7 @@ const postStudFeesData = asyncHandler(async (req, res) => {
         paymentMode,
         utrNumber,
         receiptNumber,
-        receiptUrl
+        // receiptUrl
     })
 
 

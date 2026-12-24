@@ -1,7 +1,8 @@
 
 'use client'
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { ChevronDown } from 'lucide-react'
+import axios from "axios";
 
 
 
@@ -85,7 +86,8 @@ export default function Examination() {
             Status: 'Upcoming'
         },
     ]
-    const [activeFilter, setActiveFilter] = useState('Semester 5')
+    const [activeFilter, setActiveFilter] = useState('Semester 1')
+    const [examResult, setExamResult] = useState(null)
     const [isOpen, setIsOpen] = useState(false)
     const [loading, setLoading] = useState(false)
 
@@ -100,6 +102,27 @@ export default function Examination() {
     }
     findAverage()
 
+    useEffect(() => {
+        const fetchExamData = async () => {
+            setLoading(true)
+            try {
+                const res = await axios.get(`${process.env.NEXT_PUBLIC_API_URL}/getStudExamData`, { withCredentials: true });
+                const result = await res.data
+
+                const { success, data, message } = result
+                if (success) {
+                    console.log(message);
+                    console.log(data);
+                    setExamResult(data)
+                }
+            } catch (error) {
+                console.log('Error: ', error);
+            } finally {
+                setLoading(false)
+            }
+        }
+        fetchExamData()
+    }, [])
     return (
         <div>{loading ? (<p className="flex min-h-screen items-center justify-center text-[#849088] dark:text-[#aab8ae]">Loading...</p>) : (
             <div className="min-h-screen bg-[#f3f5f1] dark:bg-[#111c16] flex flex-col gap-5 px-4 pt-7 pb-20 sm:px-6 lg:px-8 lg:py-7">
@@ -152,23 +175,31 @@ export default function Examination() {
                         </div>
                         {/* Result Cards */}
                         <div className="grid grid-cols-[1fr_1fr] lg:grid-cols-[1fr_1fr_1fr] xl:grid-cols-[1fr_1fr_1fr_1fr_1fr] gap-5 sm:gap-10">
-                            {result.map((item, index) => {
+                            {examResult?.examData.subjects.map((item, index) => {
+                                const percentage = (item.marksObtained / item.totalMarks) * 100;
+
+                                const grade =
+                                    percentage >= 80 ? "A Grade" :
+                                        percentage >= 70 ? "B Grade" :
+                                            percentage >= 60 ? "C Grade" :
+                                                "D Grade";
                                 return (<div key={index} className="bg-white dark:bg-[#1c2921] border border-transparent dark:border-[#34443a] flex flex-col p-5 rounded-xl shadow-xl">
                                     <div className="font-semibold text-xs text-[#5c6a66] dark:text-[#aab8ae] mb-5">
-                                        {item.subjectName}
+                                        {item?.subject?.subjectName}
                                     </div>
                                     <div className="flex items-end">
                                         <p className="text-4xl font-bold text-[#111c16] dark:text-[#f3f5f1]">
-                                            {item.marks}
+                                            {item.marksObtained}
                                         </p>
-                                        <p className="text-[#849088] dark:text-[#aab8ae] text-xs pb-1">/100</p>
+                                        <p className="text-[#849088] dark:text-[#aab8ae] text-xs pb-1">/{item.totalMarks}</p>
                                     </div>
-                                    <div className={`w-fit py-1 px-2 rounded-xl gap-1 flex justify-center items-center font-semibold text-xs mt-2 ${item.grade === 'A Grade' ? 'bg-[#cbf2de] text-[#347653]'
-                                        : item.grade === 'B Grade' ? 'bg-[#fff0d5] text-[#a87522]'
-                                            : item.grade === 'C Grade' ? 'bg-blue-300 text-blue-500'
-                                                : 'bg-red-300 text-red-500'
+                                    <div className={`w-fit py-1 px-2 rounded-xl gap-1 flex justify-center items-center font-semibold text-xs mt-2
+                                     ${grade === 'A Grade' ? 'bg-[#cbf2de] text-[#347653]'
+                                            : grade === 'B Grade' ? 'bg-[#fff0d5] text-[#a87522]'
+                                                : grade === 'C Grade' ? 'bg-blue-300 text-blue-500'
+                                                    : 'bg-red-300 text-red-500'
                                         }`}>
-                                        <p className="border-3 rounded-full" /> {item.grade}
+                                        <p className="border-3 rounded-full" /> {grade}
                                     </div>
                                 </div>)
                             })}

@@ -8,6 +8,7 @@ import { StudentAttendance } from '../models/StudAttendance.model.js'
 import { StudentFees } from '../models/StudFees.model.js'
 import { FeePayment } from '../models/StudPaymentHistory.model.js'
 import { randomBytes } from 'crypto'
+import { Examination } from '../models/StudExamination.model.js'
 
 
 
@@ -285,4 +286,89 @@ const getStudFeesData = asyncHandler(async (req, res) => {
     return res.status(200)
         .json(new ApiResponse(200, { studFeesData, StudPaymentHistory }, 'Student fees data fetch successfully.'))
 })
-export { loginStudent, registerStudent, dashboard, studentAttendance, studentSubject, postStudFeesData, getStudFeesData }
+
+const postStudExamData = asyncHandler(async (req, res) => {
+    const { studentId, subjects, semester } = req.body
+
+    if (!studentId || !Array.isArray(subjects) || subjects.length === 0 || semester == null) {
+        throw new ApiError(400, "All fields are required!")
+    }
+    if (!Number.isInteger(semester) || semester < 1) {
+        throw new ApiError(400, "Invalid semester.");
+    }
+
+    const studentExists = await Student.findById(studentId);
+    if (!studentExists) {
+        throw new ApiError(400, 'Student does not exist.')
+    }
+
+    const examinationExists = await Examination.findOne({ student: studentExists._id, semester })
+
+    for (const item of subjects) {
+        const { subject, marksObtained, totalMarks } = item
+        if (
+            !subject ||
+            !Number.isFinite(marksObtained) ||
+            !Number.isFinite(totalMarks) ||
+            marksObtained < 0 ||
+            totalMarks <= 0 ||
+            marksObtained > totalMarks
+        ) {
+            throw new ApiError(400, "Invalid examination marks.");
+        }
+
+        const subjectExists = await Subject.findOne({ subjectName: subject })
+        if (!subjectExists) {
+            throw new ApiError(404, `Subject ${subject} does not exist.`);
+        }
+
+        if (studentExists.academicDetails.course !== subjectExists.course) {
+            throw new ApiError(400, "Subject does not belong to student's course.");
+        }
+
+        if (subjectExists.semester !== semester) {
+            throw new ApiError(400, "Subject does not belong to this semester.");
+        }
+        if (!examinationExists) {
+            examinationExists = await Examination.create({
+                student: studentExists._id,
+                semester,
+                subjects: [{
+                    subject: subjectExists._id,
+                    marksObtained,
+                    totalMarks
+                }],
+            })
+        }
+        else {
+            const subjectAlreadyExists = examinationExists.subjects.some(
+                (item) => item.subject.toString() === subjectExists._id.toString()
+            );
+
+            if (subjectAlreadyExists) {
+                throw new ApiError(409, "Marks for this subject already exist.");
+            }
+            examinationExists.subjects.push({
+                subject: subjectExists._id,
+                marksObtained,
+                totalMarks
+            })
+            await examinationExists.save()
+        }
+    }
+    return res.status(201)
+        .json(new ApiResponse(201, {}, 'Exam data stored successfully.'))
+})
+
+const getStudExamData = asyncHandler(async (req, res) => {
+    const student = req.student
+
+    const examData = await Examination.findOne({student:student._id}).populate("subjects.subject");
+    if (!examData) {
+        throw new ApiError(404, "Exam data not found")
+    }
+
+    return res.status(200)
+        .json(new ApiResponse(200, { examData }, "Exam Data send successfully!"))
+})
+export { loginStudent, registerStudent, dashboard, studentAttendance, studentSubject, postStudFeesData, getStudFeesData, postStudExamData, getStudExamData }

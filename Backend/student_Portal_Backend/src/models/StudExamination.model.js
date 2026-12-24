@@ -1,35 +1,50 @@
 import mongoose, { Schema } from "mongoose";
 
-
 const ExaminationSchema = new Schema({
     student: {
         type: Schema.Types.ObjectId,
-        ref: 'Student',
+        ref: "Student",
         required: true,
     },
-    subject: {
-        type: Schema.Types.ObjectId,
-        ref: 'Subject',
-        required: true
-    },
-    marksObtained: {
+
+    semester: {
         type: Number,
         required: true,
-        min: 0,
-        default: 0
+        min: 1
     },
-    totalMarks: {
-        type: Number,
-        required: true,
-        default: 0,
-        min: 0,
-    },
-    exam: {
-        type: Schema.Types.ObjectId,
-        ref: 'UpcomingExam',
-        required: true
-    }
-}, { timestamps: true })
 
+    subjects: [
+        {
+            _id: false,
 
-export const Examination = mongoose.model('Examination', ExaminationSchema)
+            subject: {
+                type: Schema.Types.ObjectId,
+                ref: "Subject",
+                required: true
+            },
+
+            marksObtained: {
+                type: Number,
+                required: true,
+                min: 0
+            },
+
+            totalMarks: {
+                type: Number,
+                required: true,
+                min: 1
+            }
+        }
+    ]
+
+}, { timestamps: true });
+
+ExaminationSchema.index(
+    { student: 1, semester: 1 },
+    { unique: true }
+);
+
+export const Examination = mongoose.model(
+    "Examination",
+    ExaminationSchema
+);
